@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>CARZ | Self Drive Car Rental — Car Catalogue</title>
+<style>
+:root{--bg:#090909;--panel:#141414;--panel2:#1d1d1d;--gold:#d4af37;--gold2:#f2d477;--white:#fff;--muted:#b9b9b9;--line:#333}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,Arial,sans-serif}
+header{padding:14px clamp(16px,4vw,56px);border-bottom:1px solid #282828;background:linear-gradient(120deg,#080808,#17130a)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand-logo{height:clamp(54px,7vw,78px);width:auto;display:block;object-fit:contain}
+.tag{color:var(--gold2);font-size:13px;letter-spacing:1px}
+.banner-wrap{padding:18px clamp(16px,4vw,56px) 4px;background:linear-gradient(180deg,#0c0a06,#101010)}
+.banner-carousel{position:relative;border-radius:18px;overflow:hidden;border:1px solid #6e571e;background:#111;box-shadow:0 14px 36px #0008}
+.banner-track{display:flex;transition:transform .55s cubic-bezier(.22,.61,.36,1);will-change:transform}
+.banner-slide{flex:0 0 100%;min-width:100%;display:grid;grid-template-columns:1.25fr 1fr;min-height:220px;position:relative;background:linear-gradient(135deg,#1d170b,#0e0e0e)}
+.banner-slide.theme-emerald{background:linear-gradient(135deg,#0b2017,#0e0e0e)}
+.banner-slide.theme-crimson{background:linear-gradient(135deg,#270e10,#0e0e0e)}
+.banner-slide.theme-steel{background:linear-gradient(135deg,#131b26,#0e0e0e)}
+.banner-body{position:relative;z-index:2;padding:26px 64px 36px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.banner-badge{display:inline-block;width:fit-content;font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:#261f0d;color:var(--gold2);border:1px solid #8a6d24}
+.banner-title{margin:0;font-size:clamp(22px,3vw,34px);line-height:1.12;color:#fff}
+.banner-desc{margin:0;color:#d6d6d6;font-size:14px;line-height:1.55;max-width:620px}
+.banner-cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.banner-cta{display:inline-flex;align-items:center;gap:6px;text-decoration:none;border:0;cursor:pointer;background:var(--gold);color:#090909;font-weight:800;font-size:13px;padding:10px 18px;border-radius:9px;transition:.2s}
+.banner-cta:hover{background:var(--gold2)}
+.banner-media{position:relative;min-height:220px;max-height:270px;overflow:hidden;background:radial-gradient(circle at 60% 40%,#3d2f10,#111);display:flex;align-items:center;justify-content:center}
+.banner-media::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#12100a 0%,transparent 35%);z-index:1;pointer-events:none}
+.banner-media img{position:relative;z-index:0;width:100%;height:100%;object-fit:cover;display:block}
+.banner-watermark{font-size:44px;font-weight:950;letter-spacing:4px;color:#5a4719;user-select:none}
+.banner-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid #7c6222;background:#090909b8;color:var(--gold2);font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+.banner-arrow:hover{background:var(--gold);color:#090909}
+.banner-arrow.prev{left:12px}
+.banner-arrow.next{right:12px}
+.banner-dots{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;display:flex;gap:7px;padding:5px 10px;border-radius:999px;background:#090909a8;border:1px solid #443817}
+.banner-dot{width:8px;height:8px;border-radius:50%;border:0;background:#666;cursor:pointer;padding:0;transition:.25s}
+.banner-dot.active{background:var(--gold);width:22px;border-radius:999px}
+.hero{padding:48px clamp(16px,4vw,56px) 30px;background:radial-gradient(ellipse at 80% 20%,#4b3910 0,transparent 34%),linear-gradient(120deg,#101010,#090909)}
+h1{font-size:clamp(30px,5vw,54px);margin:0 0 12px;line-height:1.05}.hero p{max-width:720px;color:#c8c8c8;line-height:1.6;margin:0 0 22px}.gold{color:var(--gold)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{border:1px solid #5d4a19;border-radius:12px;padding:10px 14px;background:#17130a;color:#eee;font-size:13px;text-transform:uppercase;letter-spacing:.5px}.stat b{color:var(--gold2);font-size:18px;margin-right:5px}
+main{padding:24px clamp(14px,4vw,56px) 70px;max-width:1500px;margin:auto}
+.controls{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-bottom:20px}
+input,select{width:100%;background:#171717;color:white;border:1px solid #444;border-radius:10px;padding:13px;font-size:14px;outline:none}input:focus,select:focus{border-color:var(--gold)}
+.brandtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}.tab{background:#171717;border:1px solid #444;color:#ddd;border-radius:999px;padding:9px 14px;cursor:pointer}.tab.active,.tab:hover{background:var(--gold);color:#090909;border-color:var(--gold);font-weight:700}
+.results{color:#aaa;font-size:13px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:linear-gradient(155deg,#1a1a1a,#101010);border:1px solid #303030;border-radius:16px;overflow:hidden;transition:.2s;display:flex;flex-direction:column}.card:hover{border-color:#9c7a23;transform:translateY(-2px)}
+.photo{height:190px;background:radial-gradient(ellipse at 50% 65%,#2b2313 0%,#101010 78%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover;display:block}.photo img.cutout{object-fit:contain;padding:24px 16px 10px;filter:drop-shadow(0 12px 14px #000c)}.photo .fallback{font-size:48px;color:#66521c;font-weight:900;letter-spacing:3px}.photo .brandtag{position:absolute;left:12px;top:12px;z-index:2;background:#090909d9;color:var(--gold2);border:1px solid #7c6222;border-radius:20px;padding:5px 9px;font-size:10px;letter-spacing:1px}
+.cardbody{padding:15px;display:flex;flex-direction:column;gap:10px;flex:1}.cardhead{display:flex;justify-content:space-between;gap:8px;align-items:start}.card h3{margin:0;font-size:20px}.type{color:#aaa;font-size:12px;margin-top:4px}.seats{font-size:11px;color:var(--gold2);border:1px solid #715a20;padding:5px 8px;border-radius:20px;white-space:nowrap}
+.pills{display:flex;gap:6px;flex-wrap:wrap}.pill{font-size:11px;padding:5px 8px;border-radius:6px;background:#292929;color:#eee}.pill.fuel{border:1px solid #5e4a19;background:#211b0d;color:#f0d477}
+.summary{font-size:12px;line-height:1.5;color:#bdbdbd;min-height:35px}.actions{display:flex;gap:8px;margin-top:auto}.btn{border:1px solid var(--gold);background:var(--gold);color:#090909;font-weight:800;border-radius:9px;padding:10px 12px;cursor:pointer;flex:1}.btn.secondary{background:transparent;color:var(--gold2)}
+.note{border:1px solid #3b321b;background:#17140c;color:#d7c68f;border-radius:12px;padding:14px;margin:20px 0;font-size:12px;line-height:1.6}
+footer{border-top:1px solid #333;padding:26px clamp(16px,4vw,56px);color:#aaa;font-size:12px;line-height:1.7;background:#101010}footer strong{color:var(--gold)}
+.drawer-backdrop{position:fixed;inset:0;z-index:100;background:#000b;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility .28s ease;display:flex;align-items:flex-end;justify-content:center}
+.drawer-backdrop.open{opacity:1;visibility:visible;pointer-events:auto}
+.drawer-panel{width:min(820px,100%);max-height:85vh;overflow-y:auto;background:#141414;color:white;border:1px solid #8d7025;border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -16px 48px #000c;transform:translateY(100%);transition:transform .32s cubic-bezier(.22,.61,.36,1)}
+.drawer-backdrop.open .drawer-panel{transform:translateY(0)}
+.drawer-handle{width:46px;height:5px;border-radius:999px;background:#4a4024;margin:10px auto 0}
+.modalhead{padding:16px 20px 18px;border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:#141414;z-index:2}.modalhead h2{margin:0;font-size:clamp(18px,2.5vw,22px)}.close{background:transparent;color:white;border:1px solid #666;border-radius:8px;padding:7px 12px;cursor:pointer}.modalcontent{padding:20px}.specgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.spec{background:#202020;padding:12px;border-radius:9px}.spec small{display:block;color:#aaa;margin-bottom:5px}.spec b{color:#f0d477}.source{font-size:11px;color:#999;margin-top:16px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{grid-template-columns:1fr 1fr}.banner-slide{grid-template-columns:1.15fr .85fr;min-height:185px}.banner-media{min-height:185px;max-height:220px}.banner-body{padding:20px 58px 36px}}
+@media(max-width:640px){header{padding:12px 16px}.brand-logo{height:48px}.tag{font-size:11px}.banner-wrap{padding:10px 12px 0}.banner-carousel{border-radius:14px}.banner-slide{grid-template-columns:1fr;min-height:148px}.banner-media{position:absolute;inset:0;min-height:100%;max-height:none;z-index:0;opacity:.28}.banner-media::before{background:linear-gradient(90deg,#090909eb 0%,#0909099e 68%,#09090966 100%)}.banner-watermark{display:none}.banner-body{padding:14px 40px 32px;gap:6px}.banner-badge{font-size:9px;padding:3px 8px;letter-spacing:1px}.banner-title{font-size:16px;line-height:1.2}.banner-desc{font-size:11.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.banner-cta-row{margin-top:2px}.banner-cta{font-size:11px;padding:7px 12px;border-radius:7px}.banner-arrow{width:26px;height:26px;font-size:15px}.banner-arrow.prev{left:7px}.banner-arrow.next{right:7px}.banner-dots{bottom:7px;padding:3px 7px;gap:5px}.banner-dot{width:6px;height:6px}.banner-dot.active{width:16px}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.photo{height:210px}.specgrid{grid-template-columns:1fr}.hero{padding-top:22px}}
+</style>
+</head>
+<body>
+<header><div class="top"><img class="brand-logo" src="carz-logo.png" alt="CARZ — Self Drive Car Rental"><div class="tag">YOUR DRIVE, YOUR FREEDOM. &nbsp; | &nbsp; INDORE</div></div></header>
+<section class="banner-wrap" id="bannerWrap"></section>
+<section class="hero"><h1>Find your <span class="gold">perfect drive.</span></h1><p>Explore popular cars from leading brands. Compare fuel options, seating capacity, transmission and key specifications before choosing your ride.</p><div class="stats"><div class="stat"><b id="totalCount">45</b> CARS LISTED</div><div class="stat"><b>6</b> BRANDS</div><div class="stat"><b>INDORE</b> SERVICE AREA</div></div></section>
+<main>
+<div class="controls">
+<input id="search" placeholder="Search car or model...">
+<select id="fuel"><option value="">All fuel types</option><option>Petrol</option><option>Diesel</option><option>CNG</option><option>Electric</option><option>Hybrid</option></select>
+<select id="seats"><option value="">All seating</option><option value="4">4 seater</option><option value="5">5 seater</option><option value="6">6 seater</option><option value="7">7 seater</option></select>
+<select id="trans"><option value="">All transmissions</option><option>Manual</option><option>Automatic</option><option>Manual / Automatic</option></select>
+</div>
+<div class="brandtabs" id="brandtabs"></div>
+<div class="results" id="results"></div>
+<div class="grid" id="grid"></div>
+<div class="note">Specifications are indicative, India-market model-level information. Fuel, transmission, engine, seating and features can vary by variant, model year and availability. Hybrid means petrol-hybrid unless otherwise specified. EVs are electric-only. Confirm the exact variant and current details with the manufacturer/dealer before booking.</div>
+</main>
+<footer><strong>CARZ | SELF DRIVE CAR RENTAL</strong><br>Indore, Madhya Pradesh 452015, India<br>Instagram: @carzselfdrive &nbsp; | &nbsp; Email: carzselfdriverentalcar@gmail.com &nbsp; | &nbsp; WhatsApp: +91 62674 95658<br><br>© 2026 CARZ. All rights reserved.</footer>
+<div class="drawer-backdrop" id="details" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="if(event.target===this)closeDetails()"><div class="drawer-panel"><div class="drawer-handle"></div><div class="modalhead"><h2 id="modalTitle">Car details</h2><button class="close" type="button" onclick="closeDetails()">Close ✕</button></div><div class="modalcontent" id="modalContent"></div></div></div>
+<script>
+const cars=[
+["Maruti Suzuki","Alto K10","Hatchback","Petrol, CNG","5","Manual / AMT","998 cc petrol; factory-fitted S-CNG option","Compact city hatchback"],
+["Maruti Suzuki","Wagon R","Hatchback","Petrol, CNG","5","Manual / AMT","1.0L / 1.2L petrol; factory-fitted CNG on select variants","Tall-boy hatchback"],
+["Maruti Suzuki","Swift","Hatchback","Petrol, CNG","5","Manual / AMT","1.2L Z-Series petrol; S-CNG option","Compact hatchback"],
+["Maruti Suzuki","Baleno","Hatchback","Petrol, CNG","5","Manual / AMT","1.2L petrol; S-CNG option","Premium hatchback"],
+["Maruti Suzuki","Fronx","Crossover SUV","Petrol, CNG","5","Manual / Automatic","1.0L turbo-petrol / 1.2L petrol; CNG on select trims","Compact crossover"],
+["Maruti Suzuki","Ertiga","MPV","Petrol, CNG","7","Manual / Automatic","1.5L petrol; S-CNG option","Three-row family MPV"],
+["Maruti Suzuki","Brezza","SUV","Petrol, CNG","5","Manual / Automatic","1.5L petrol; S-CNG option","Compact SUV"],
+["Maruti Suzuki","Grand Vitara","SUV","Petrol, CNG, Hybrid","5","Manual / Automatic","1.5L petrol; CNG; strong-hybrid variants","Compact SUV; strong hybrid available"],
+["Tata","Punch","Micro SUV","Petrol, CNG","5","Manual / AMT","1.2L petrol; iCNG; turbo-petrol on select variants","Micro SUV"],
+["Tata","Nexon","SUV","Petrol, Diesel, CNG","5","Manual / AMT / DCA","1.2L turbo-petrol; 1.5L diesel; iCNG","Compact SUV"],
+["Tata","Tiago","Hatchback","Petrol, CNG","5","Manual / AMT","1.2L petrol; iCNG option","Hatchback"],
+["Tata","Aeris","Compact Sedan","Petrol, CNG","5","Manual / AMT","1.2L petrol; iCNG option","Compact sedan"],
+["Tata","Altroz","Hatchback","Petrol, Diesel, CNG","5","Manual / DCA","Petrol, diesel and iCNG powertrains","Premium hatchback"],
+["Tata","Curvv","SUV Coupe","Petrol, Diesel","5","Manual / Automatic","1.2L turbo-petrol / 1.5L diesel; Curvv EV is a separate electric model","SUV coupe"],
+["Tata","Safari","SUV","Diesel","6, 7","Manual / Automatic","2.0L Kryotec diesel","Three-row SUV"],
+["Tata","Harrier","SUV","Diesel","5","Manual / Automatic","2.0L Kryotec diesel","Mid-size SUV"],
+["Hyundai","Creta","SUV","Petrol, Diesel","5","Manual / Automatic / IVT / DCT","1.5L petrol / 1.5L diesel","Mid-size SUV"],
+["Hyundai","Venue","SUV","Petrol, Diesel","5","Manual / Automatic / DCT","1.2L petrol / 1.0L turbo-petrol / 1.5L diesel (line-up varies)","Compact SUV"],
+["Hyundai","Aura","Compact Sedan","Petrol, CNG","5","Manual / AMT","1.2L petrol; CNG option","Compact sedan"],
+["Hyundai","Grand i10 Nios","Hatchback","Petrol, CNG","5","Manual / AMT","1.2L petrol; CNG option","Hatchback"],
+["Hyundai","Exter","SUV","Petrol, CNG","5","Manual / AMT","1.2L petrol; factory CNG option","Micro SUV"],
+["Hyundai","i20","Hatchback","Petrol","5","Manual / IVT","1.2L petrol","Premium hatchback"],
+["Hyundai","Alcazar","SUV","Petrol, Diesel","6, 7","Manual / Automatic / DCT","1.5L turbo-petrol / 1.5L diesel","Three-row SUV"],
+["Hyundai","Verna","Sedan","Petrol","5","Manual / IVT / DCT","1.5L MPi petrol / 1.5L turbo-petrol","Mid-size sedan"],
+["Toyota","Glanza","Hatchback","Petrol, CNG","5","Manual / AMT","1.2L petrol; CNG option","Premium hatchback"],
+["Toyota","Urban Cruiser Taisor","Crossover SUV","Petrol, CNG","5","Manual / Automatic","1.2L petrol / 1.0L turbo-petrol; CNG on select trims","Compact crossover"],
+["Toyota","Rumion","MPV","Petrol, CNG","7","Manual / Automatic","1.5L petrol; E-CNG option","Three-row MPV"],
+["Toyota","Urban Cruiser Hyryder","SUV","Petrol, CNG, Hybrid","5","Manual / Automatic","1.5L petrol; CNG; strong-hybrid variants","Compact SUV"],
+["Toyota","Innova Crysta","MPV","Diesel","7, 8","Manual","2.4L diesel","Three-row MPV"],
+["Toyota","Innova Hycross","MPV","Petrol, Hybrid","7, 8","Automatic","2.0L petrol; strong-hybrid option","Three-row MPV"],
+["Toyota","Fortuner","SUV","Petrol, Diesel","7","Manual / Automatic","2.7L petrol / 2.8L diesel","Full-size SUV"],
+["MG","Astor","SUV","Petrol","5","Manual / Automatic","1.5L petrol / 1.3L turbo-petrol (variant dependent)","Mid-size SUV"],
+["MG","Windsor EV","Electric Crossover","Electric","5","Automatic","Electric motor; battery pack options vary by edition","Electric crossover"],
+["MG","ZS EV","Electric SUV","Electric","5","Automatic","Electric motor; battery capacity/range depends on model year","Electric SUV"],
+["MG","Hector","SUV","Petrol, Diesel","5","Manual / CVT","1.5L turbo-petrol / 2.0L diesel (availability varies)","Mid-size SUV"],
+["MG","Majestor","SUV","Diesel","6, 7","Automatic","2.0L twin-turbo diesel; 8-speed automatic","Full-size three-row SUV"],
+["MG","Gloster","SUV","Diesel","6, 7","Automatic","2.0L diesel / twin-turbo diesel; 8-speed automatic","Full-size SUV"],
+["Mahindra","Thar (3-door)","Off-road SUV","Petrol, Diesel","4","Manual / Automatic","1.5L diesel (select RWD) / 2.0L turbo-petrol / 2.2L diesel","3-door off-road SUV"],
+["Mahindra","Thar Roxx","SUV","Petrol, Diesel","5","Manual / Automatic","2.0L turbo-petrol / 2.2L diesel","5-door SUV"],
+["Mahindra","Scorpio-N","SUV","Petrol, Diesel","6, 7","Manual / Automatic","2.0L turbo-petrol / 2.2L diesel","Body-on-frame SUV"],
+["Mahindra","Scorpio Classic*","SUV","Diesel","7, 9","Manual","2.2L mHawk diesel","Traditional body-on-frame SUV"],
+["Mahindra","XUV 7XO","SUV","Petrol, Diesel","6, 7","Manual / Automatic","2.0L turbo-petrol / 2.2L diesel; AWD on select diesel AT variants","Three-row SUV"],
+["Mahindra","XUV 3XO","SUV","Petrol, Diesel","5","Manual / Automatic","1.2L turbo-petrol / 1.5L diesel","Compact SUV"],
+["Mahindra","BE 6","Electric SUV","Electric","5","Automatic","Electric SUV; battery and range vary by pack","Electric SUV"],
+["Mahindra","XEV 9e","Electric SUV","Electric","5","Automatic","Electric SUV; battery and range vary by pack","Electric SUV"]
+];
+const brands=["All","Maruti Suzuki","Tata","Hyundai","Toyota","MG","Mahindra"];
+let activeBrand="All";
+const LOCAL_CAR_IMAGES={
+ "Alto K10":"cars/alto-k10.png",
+ "Wagon R":"cars/wagon-r.png",
+ "Swift":"cars/swift.png",
+ "Baleno":"cars/baleno.png",
+ "Fronx":"cars/fronx.png",
+ "Brezza":"cars/brezza.png",
+ "Grand Vitara":"cars/grand-vitara.png",
+ "Punch":"cars/punch.png",
+ "Nexon":"cars/nexon.png",
+ "Tiago":"cars/tiago.png",
+ "Altroz":"cars/altroz.png",
+ "Curvv":"cars/curvv.png",
+ "Safari":"cars/safari.png",
+ "Harrier":"cars/harrier.png",
+ "Creta":"cars/creta.png",
+ "Venue":"cars/venue.png",
+ "Aura":"cars/aura.png",
+ "Grand i10 Nios":"cars/grand-i10-nios.png",
+ "Exter":"cars/exter.png",
+ "i20":"cars/i20.png",
+ "Alcazar":"cars/alcazar.png",
+ "Thar (3-door)":"cars/thar-3-door.png",
+ "Thar Roxx":"cars/thar-roxx.png",
+ "Scorpio-N":"cars/scorpio-n.png",
+ "XUV 7XO":"cars/xuv-7xo.png",
+ "XUV 3XO":"cars/xuv-3xo.png",
+ "BE 6":"cars/be-6.png",
+ "XEV 9e":"cars/xev-9e.png",
+ "Scorpio Classic":"cars/scorpio-classic.png",
+ "Glanza":"cars/glanza.png",
+ "Urban Cruiser Taisor":"cars/taisor.png",
+ "Rumion":"cars/rumion.png",
+ "Urban Cruiser Hyryder":"cars/hyryder.png",
+ "Innova Crysta":"cars/innova-crysta.png",
+ "Innova Hycross":"cars/innova-hycross.png",
+ "Fortuner":"cars/fortuner.png",
+ "Astor":"cars/astor.png",
+ "Windsor EV":"cars/windsor-ev.png",
+ "ZS EV":"cars/zs-ev.png",
+ "Hector":"cars/hector.png",
+ "Majestor":"cars/majestor.png",
+ "Gloster":"cars/gloster.png",
+ "Ertiga":"cars/ertiga.png",
+ "Aeris":"cars/aeris.png",
+ "Verna":"cars/verna.png"
+};
+const CAR_IMAGE_LOOKUP={};
+const $=id=>document.getElementById(id);
+function fuels(c){return c[3].split(", ")}
+function seatMatch(c,v){return !v||c[4].split(", ").includes(v)}
+function render(){
+ const q=$("search").value.toLowerCase(), f=$("fuel").value,s=$("seats").value,t=$("trans").value;
+ const list=cars.filter(c=>(activeBrand==="All"||c[0]===activeBrand)&&(`${c[0]} ${c[1]} ${c[2]}`.toLowerCase().includes(q))&&(!f||fuels(c).includes(f))&&seatMatch(c,s)&&(!t||c[5].includes(t)));
+ $("results").textContent=`Showing ${list.length} of ${cars.length} cars`;
+ $("totalCount").textContent=cars.length;
+ $("grid").innerHTML=list.map(c=>{
+  const model=c[1].replace("*","");
+  const localSrc=LOCAL_CAR_IMAGES[model];
+  const photoInner=localSrc
+   ? `<img class="cutout" loading="lazy" src="${localSrc}" alt="${c[0]} ${model}"><span class="brandtag">${c[0].toUpperCase()}</span>`
+   : `<span class="fallback">CARZ</span><span class="brandtag">${c[0].toUpperCase()}</span>`;
+  return `<article class="card"><div class="photo" ${localSrc?"":`data-model="${model}" data-query="${c[0]} ${model}"`}>${photoInner}</div><div class="cardbody"><div class="cardhead"><div><h3>${model}</h3><div class="type">${c[2]}</div></div><span class="seats">${c[4]} seats</span></div><div class="pills">${fuels(c).map(x=>`<span class="pill fuel">${x}</span>`).join("")}<span class="pill">${c[5]}</span></div><div class="summary">${c[6]}</div><div class="actions"><button class="btn secondary" onclick="showDetails(${cars.indexOf(c)})">View specifications</button><button class="btn" onclick="book('${model}')">Enquire</button></div></div></article>`;
+ }).join("");
+ loadImages();
+}
+function renderTabs(){$("brandtabs").innerHTML=brands.map(b=>`<button class="tab ${activeBrand===b?"active":""}" onclick="activeBrand='${b}';renderTabs();render()">${b}</button>`).join("")}
+function showDetails(i){const c=cars[i],name=c[1].replace("*","");$("modalTitle").textContent=name+" — "+c[0];$("modalContent").innerHTML=`<div class="pills">${fuels(c).map(x=>`<span class="pill fuel">${x}</span>`).join("")}</div><div class="specgrid" style="margin-top:16px"><div class="spec"><small>Brand</small><b>${c[0]}</b></div><div class="spec"><small>Body type</small><b>${c[2]}</b></div><div class="spec"><small>Seating capacity</small><b>${c[4]} seats (variant dependent)</b></div><div class="spec"><small>Transmission</small><b>${c[5]}</b></div><div class="spec" style="grid-column:1/-1"><small>Engine / Powertrain</small><b>${c[6]}</b></div><div class="spec" style="grid-column:1/-1"><small>Vehicle type</small><b>${c[7]}</b></div></div><div class="actions" style="margin-top:16px"><button class="btn" type="button" onclick="book('${name}')">Enquire for ${name}</button><button class="btn secondary" type="button" onclick="closeDetails()">Close</button></div><p class="source">*Names marked with an asterisk are interpreted corrections to the original list. Confirm exact variant specifications, current model availability and features with the manufacturer.</p>`;const d=$("details");d.classList.add("open");document.body.style.overflow="hidden"}
+function closeDetails(){const d=$("details");d.classList.remove("open");document.body.style.overflow=""}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("details").classList.contains("open"))closeDetails()});
+function book(name){const msg=encodeURIComponent(`Hello CARZ, I want to enquire about ${name} self-drive rental in Indore.`);window.open(`https://wa.me/916267495658?text=${msg}`,"_blank")}
+const imgCache=new Map();
+let wikiBatchDone=false;
+const wikiThumbMap=new Map();
+
+function attachRemoteImg(el,src){
+ if(!src||el.querySelector("img"))return;
+ const im=document.createElement("img");
+ im.loading="lazy";
+ im.alt=el.dataset.query||el.dataset.model||"Car";
+ im.src=src;
+ im.onload=()=>{const fb=el.querySelector(".fallback");if(fb)fb.remove()};
+ im.onerror=()=>im.remove();
+ el.prepend(im);
+}
+
+async function fetchWikiBatch(){
+ if(wikiBatchDone)return;
+ wikiBatchDone=true;
+ const titles=[...new Set(Object.values(CAR_IMAGE_LOOKUP).map(x=>x.wiki).filter(Boolean))];
+ for(let i=0;i<titles.length;i+=40){
+  const chunk=titles.slice(i,i+40);
+  try{
+   const url=`https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(chunk.join("|"))}&prop=pageimages&pithumbsize=700&redirects=1&format=json&origin=*`;
+   const r=await fetch(url);const d=await r.json();
+   const redirs=new Map();
+   (d.query?.redirects||[]).forEach(rd=>redirs.set(rd.from,rd.to));
+   const norm=new Map();
+   (d.query?.normalized||[]).forEach(n=>norm.set(n.from,n.to));
+   const byTitle=new Map();
+   Object.values(d.query?.pages||{}).forEach(p=>{if(p.thumbnail?.source)byTitle.set(p.title,p.thumbnail.source)});
+   for(const t of chunk){
+    let cur=norm.get(t)||t;
+    cur=redirs.get(cur)||cur;
+    if(byTitle.has(cur))wikiThumbMap.set(t,byTitle.get(cur));
+   }
+  }catch(e){}
+ }
+}
+
+async function fetchCommonsThumb(query){
+ try{
+  const url=`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url&iiurlwidth=700&format=json&origin=*`;
+  const r=await fetch(url);const d=await r.json();
+  const pages=Object.values(d.query?.pages||{});
+  const good=pages.find(p=>p.imageinfo?.[0]?.thumburl&&/\.(jpg|jpeg|png|webp)$/i.test(p.title)&&!/\b(logo|badge|emblem|interior|dashboard|engine|chart|map|flag)\b/i.test(p.title));
+  if(good)return good.imageinfo[0].thumburl;
+  const fallback=pages.find(p=>p.imageinfo?.[0]?.thumburl&&/\.(jpg|jpeg|png|webp)$/i.test(p.title));
+  return fallback?fallback.imageinfo[0].thumburl:null;
+ }catch(e){return null}
+}
+
+async function loadImages(){
+ await fetchWikiBatch();
+ const els=[...document.querySelectorAll(".photo[data-model]")];
+ const pending=[];
+ for(const el of els){
+  const model=el.dataset.model;
+  if(imgCache.has(model)){
+   const cached=imgCache.get(model);
+   if(cached)attachRemoteImg(el,cached);
+   continue;
+  }
+  pending.push(el);
+ }
+ for(let i=0;i<pending.length;i+=6){
+  const batch=pending.slice(i,i+6);
+  await Promise.all(batch.map(async el=>{
+   const model=el.dataset.model;
+   const info=CAR_IMAGE_LOOKUP[model]||{commons:el.dataset.query};
+   let src=null;
+   if(info.preferCommons&&info.commons)src=await fetchCommonsThumb(info.commons);
+   if(!src&&info.wiki&&wikiThumbMap.has(info.wiki))src=wikiThumbMap.get(info.wiki);
+   if(!src&&info.commons&&!info.preferCommons)src=await fetchCommonsThumb(info.commons);
+   if(!src&&el.dataset.query&&el.dataset.query!==info.commons)src=await fetchCommonsThumb(el.dataset.query);
+   imgCache.set(model,src);
+   if(src)attachRemoteImg(el,src);
+  }));
+ }
+}
+["search","fuel","seats","trans"].forEach(id=>$(id).addEventListener("input",render));
+renderTabs();render();
+
+const DEFAULT_BANNERS=[
+ {
+  badge:"WEEKEND SPECIAL • INDORE",
+  title:"Self-Drive Freedom, Delivered to Your Schedule.",
+  desc:"Book Swift, Baleno, Fronx or Creta with flexible daily & weekend plans across Indore.",
+  btnText:"Book on WhatsApp",
+  btnUrl:"https://wa.me/916267495658?text=Hello%20CARZ%2C%20I%20want%20to%20book%20a%20self-drive%20car%20in%20Indore.",
+  theme:"gold",
+  img:"banners/banner-1.jpg"
+ },
+ {
+  badge:"SUV & OFF-ROAD FLEET",
+  title:"Conquer Every Road in Thar, Roxx & Scorpio-N.",
+  desc:"Choose manual or automatic diesel & turbo-petrol SUVs ready for highway and adventure drives.",
+  btnText:"Explore SUVs",
+  filter:{search:"SUV"},
+  theme:"crimson",
+  img:"banners/banner-2.jpg"
+ },
+ {
+  badge:"FAMILY & OUTSTATION TRIPS",
+  title:"Spacious 7 & 8 Seater MPVs for Group Travel.",
+  desc:"Travel together comfortably in Toyota Innova Hycross, Innova Crysta, Rumion or Maruti Ertiga.",
+  btnText:"View 7-Seaters",
+  filter:{seats:"7"},
+  theme:"steel",
+  img:"banners/banner-3.jpg"
+ },
+ {
+  badge:"GO ELECTRIC • ZERO FUEL HASSLE",
+  title:"Drive Silent & Smooth with CARZ Electric SUVs.",
+  desc:"Experience Windsor EV, ZS EV, Mahindra BE 6 and XEV 9e — automatic, effortless city driving.",
+  btnText:"View Electric Cars",
+  filter:{fuel:"Electric"},
+  theme:"emerald",
+  img:"banners/banner-4.jpg"
+ }
+];
+
+const BANNER_KEY="carz_banners_v1";
+let activeBannerIdx=0;
+let bannerTimer=null;
+
+function esc(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function safeLink(u){const s=(u||"").trim();if(!s)return "https://wa.me/916267495658";return /^(https?:|mailto:|tel:|#)/i.test(s)?s:"https://wa.me/916267495658"}
+function safeImg(u){const s=(u||"").trim();return /^(https?:|data:image\/|(?:banners|cars)\/[a-z0-9_.\-]+\.(jpg|jpeg|png|webp))/i.test(s)?s:""}
+
+function getBanners(){
+ try{
+  const raw=localStorage.getItem(BANNER_KEY);
+  if(raw){
+   const parsed=JSON.parse(raw);
+   if(Array.isArray(parsed)&&parsed.length)return parsed;
+  }
+ }catch(e){}
+ return DEFAULT_BANNERS;
+}
+
+const banners=getBanners();
+
+function applyBannerFilter(idx){
+ const b=banners[idx];
+ if(!b||!b.filter)return;
+ activeBrand="All";
+ renderTabs();
+ $("search").value=b.filter.search||"";
+ $("fuel").value=b.filter.fuel||"";
+ $("seats").value=b.filter.seats||"";
+ $("trans").value=b.filter.trans||"";
+ render();
+ $("grid").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function goBanner(idx){
+ activeBannerIdx=(idx+banners.length)%banners.length;
+ const track=document.getElementById("bannerTrack");
+ if(track)track.style.transform=`translateX(-${activeBannerIdx*100}%)`;
+ document.querySelectorAll(".banner-dot").forEach((d,i)=>d.classList.toggle("active",i===activeBannerIdx));
+}
+
+function startBannerAuto(){
+ stopBannerAuto();
+ if(banners.length>1){
+  bannerTimer=setInterval(()=>goBanner(activeBannerIdx+1),4000);
+ }
+}
+function stopBannerAuto(){
+ if(bannerTimer){clearInterval(bannerTimer);bannerTimer=null}
+}
+
+async function loadBannerImages(){
+ const els=[...document.querySelectorAll(".banner-media[data-query]")];
+ for(const el of els){
+  const qText=el.dataset.query;
+  if(!qText)continue;
+  try{
+   const q=encodeURIComponent(`"${qText}"`);
+   const url=`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${q}&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json&origin=*`;
+   const r=await fetch(url);const d=await r.json();const pages=Object.values(d.query?.pages||{});
+   const good=pages.find(p=>p.imageinfo?.[0]?.thumburl && /\.(jpg|jpeg|png|webp)/i.test(p.title));
+   if(good){
+    const im=document.createElement("img");
+    im.alt=qText;
+    im.src=good.imageinfo[0].thumburl;
+    im.onload=()=>{const wm=el.querySelector(".banner-watermark");if(wm)wm.remove()};
+    im.onerror=()=>im.remove();
+    el.appendChild(im);
+   }
+  }catch(e){}
+ }
+}
+
+function renderBanners(){
+ const wrap=$("bannerWrap");
+ if(!banners.length){wrap.innerHTML="";return}
+ const slidesHtml=banners.map((b,i)=>{
+  const themeClass=b.theme&&b.theme!=="gold"?`theme-${esc(b.theme)}`:"";
+  const directImg=safeImg(b.img);
+  const ctaHtml=b.btnText
+   ?(b.filter
+     ?`<button class="banner-cta" type="button" onclick="applyBannerFilter(${i})">${esc(b.btnText)} →</button>`
+     :`<a class="banner-cta" href="${esc(safeLink(b.btnUrl))}" target="_blank" rel="noopener">${esc(b.btnText)} →</a>`)
+   :"";
+  return `<div class="banner-slide ${themeClass}">
+   <div class="banner-body">
+    ${b.badge?`<span class="banner-badge">${esc(b.badge)}</span>`:""}
+    ${b.title?`<h2 class="banner-title">${esc(b.title)}</h2>`:""}
+    ${b.desc?`<p class="banner-desc">${esc(b.desc)}</p>`:""}
+    ${ctaHtml?`<div class="banner-cta-row">${ctaHtml}</div>`:""}
+   </div>
+   <div class="banner-media" ${!directImg&&b.imgQuery?`data-query="${esc(b.imgQuery)}"`:""}>
+    ${directImg?`<img src="${esc(directImg)}" alt="${esc(b.title||"CARZ Banner")}">`:`<span class="banner-watermark">CARZ</span>`}
+   </div>
+  </div>`;
+ }).join("");
+
+ const navHtml=banners.length>1
+  ?`<button class="banner-arrow prev" type="button" aria-label="Previous banner" onclick="goBanner(activeBannerIdx-1);startBannerAuto()">‹</button>
+    <button class="banner-arrow next" type="button" aria-label="Next banner" onclick="goBanner(activeBannerIdx+1);startBannerAuto()">›</button>
+    <div class="banner-dots">${banners.map((_,i)=>`<button class="banner-dot ${i===0?"active":""}" type="button" aria-label="Slide ${i+1}" onclick="goBanner(${i});startBannerAuto()"></button>`).join("")}</div>`
+  :"";
+
+ wrap.innerHTML=`<div class="banner-carousel" id="bannerCarousel"><div class="banner-track" id="bannerTrack">${slidesHtml}</div>${navHtml}</div>`;
+ const carousel=$("bannerCarousel");
+ carousel.addEventListener("mouseenter",stopBannerAuto);
+ carousel.addEventListener("mouseleave",startBannerAuto);
+ loadBannerImages();
+ startBannerAuto();
+}
+
+renderBanners();
+</script>
+</body></html>
